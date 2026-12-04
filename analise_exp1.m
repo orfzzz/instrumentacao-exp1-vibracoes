@@ -36,8 +36,7 @@ fprintf('Modelo massa-mola: m = %.4f kg, k = %.1f N/m, fn = %.3f Hz\n', m, k, fn
 % Cada cor tem um só significado; com mais de 2 curvas no gráfico, linhas finas.
 cores = struct('x', [0 .447 .741], 'y', [.85 .325 .098], 'z', [.2 .6 .2], ...
                'forca', [.49 .18 .56], 'frf', [0 .5 .55], 'semFC', [.93 0 .55], ...
-               'suave', [0 0 0], 'original', [.6 .6 .6], 'soForca', [.85 .325 .098], ...
-               'mesmaJanela', [.49 .18 .56]);
+               'suave', [0 0 0], 'original', [.6 .6 .6]);
 rot = struct('t', 'Tempo, {\itt} (s)', 'tms', 'Tempo, {\itt} (ms)', 'f', 'Frequência, {\itf} (Hz)', ...
              'a', 'Aceleração, {\ita} (m/s^2)', 'F', 'Força, {\itF} (N)', ...
              'La', '{\itL_a} (dB re 1 m/s^2)', 'LF', '{\itL_F} (dB re 1 N)', ...
@@ -198,7 +197,7 @@ end
 %% Janela no impacto simples: tirar o repique da força
 % O repique começa 40,1 ms depois do golpe; entre os dois toques a força é só um resíduo (~ -0,3 N).
 % Janela: 1 até 37 ms, meia Hann de 100 amostras (37 a 39 ms) e zero a partir de 39 ms.
-% Duas versões: (A) janela só na força e (B) a mesma janela na força e na aceleração.
+% A mesma janela vai na força e na aceleração, e a FRF é calculada com os dois sinais janelados.
 F = R(1).F;  a = R(1).a;
 iGolpe = round(0.1 * fs) + 1;                    % o recorte começa 0,1 s antes do pico
 iFim = iGolpe + round(39e-3 * fs);  nRampa = 100;
@@ -207,11 +206,10 @@ hann2 = hann(2*nRampa);  w(iFim-nRampa+1:iFim) = hann2(nRampa+1:end);
 Fw = F;  Fw.time = F.time .* w;
 aw = a;  aw.time = a.time .* w;
 H  = R(1).H;
-HA = ita_divide_spk(a, Fw, 'mode', 'linear');    % (A) só a força janelada
-HB = ita_divide_spk(aw, Fw, 'mode', 'linear');   % (B) mesma janela nos dois
+Hw = ita_divide_spk(aw, Fw, 'mode', 'linear');   % FRF com os dois sinais janelados
 fH = H.freqVector;  faixa = fH >= 50 & fH <= 400;  baixa = fH > 0.5 & fH < 10;
 fprintf('\nJanela no impacto simples (zera a partir de 39 ms)\n')
-for v = {H, 'original'; HA, 'só na força'; HB, 'mesma janela'}'
+for v = {H, 'original'; Hw, 'com janela'}'
     L = 20*log10(abs(v{1}.freqData));  [~, iv] = max(L .* baixa - 1e9 * ~baixa);
     Ls = movmean(L(faixa), round(2 / (fH(2) - fH(1))));   % média em 2 Hz: ondulação lenta
     fprintf('  %-13s pico em %.3f Hz | ondulação de 50 a 400 Hz: %.1f dB\n', v{2}, fH(iv), max(Ls) - min(Ls))
@@ -237,7 +235,7 @@ if gera('janela_tempo_aplicada')                 % força | aceleração origina
     salvar_figura(fig, 'janela_tempo_aplicada')
 end
 
-if gera('janela_tempo_lado')                     % versão (B): a mesma janela na força | na aceleração
+if gera('janela_tempo_lado')                     % força | aceleração, originais e janeladas
     [fig, tl] = nova_figura(20, 7, 2);
     tms = ((0:F.nSamples-1)' - (iGolpe - 1)) / fs * 1e3;
     mostra = tms >= -5 & tms <= 60;
@@ -261,7 +259,7 @@ if gera('janela_espectro_forca')                 % espectro da força original x
     salvar_figura(fig, 'janela_espectro_forca')
 end
 
-if gera('janela_espectro_acel')                  % espectro da aceleração original x janelada (versão B)
+if gera('janela_espectro_acel')                  % espectro da aceleração original x janelada
     [fig, ax] = nova_figura(20, 8.5);
     plot_freq(a, ax, cores.original, 0.8);  plot_freq(aw, ax, cores.z, 0.5);
     eixo_log(ax, a.freqVector);  xlabel(ax, rot.f);  ylabel(ax, rot.La);
@@ -269,14 +267,12 @@ if gera('janela_espectro_acel')                  % espectro da aceleração orig
     salvar_figura(fig, 'janela_espectro_acel')
 end
 
-if gera('frf_janela')                            % 3 curvas na faixa toda: linhas finas
+if gera('frf_janela')                            % FRF original x com janela, na faixa toda
     [fig, ax] = nova_figura(20, 8.5);
-    curvas = {H, cores.original, 'Original'; HA, cores.soForca, '(A) Janela só na força'; ...
-              HB, cores.mesmaJanela, '(B) Mesma janela nos dois sinais'};
-    for i = 1:3, plot_freq(curvas{i,1}, ax, curvas{i,2}, 0.5); end
+    plot_freq(H, ax, cores.original, 0.8);  plot_freq(Hw, ax, cores.frf, 0.5);
     eixo_log(ax, fH);  linha_fn(ax, fn, 'bottom');
     xlabel(ax, rot.f);  ylabel(ax, rot.H);
-    legend(ax, curvas(:, 3), 'Location', 'northwest')
+    legend(ax, 'Original', 'Com janela na força e na aceleração', 'Location', 'northwest')
     salvar_figura(fig, 'frf_janela')
 end
 

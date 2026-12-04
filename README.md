@@ -43,7 +43,7 @@ Cada medição tem os três eixos do acelerômetro (`eixo_<eixo>_sFC`, em m/s²)
 2. Configuração 1: aceleração e espectro com o motor ligado.
 3. Configuração 2: força, aceleração, espectros e FRF (acelerância) dos impactos simples e duplo.
 4. Amortecimento pelo decremento logarítmico da resposta livre.
-5. Janela no impacto simples: a força é zerada antes do repique, com uma meia janela de Hann de 100 amostras (metade direita de uma Hann de 200). A FRF é calculada com a janela só na força e com a mesma janela na força e na aceleração.
+5. Janela no impacto simples: a força é zerada antes do repique, com uma meia janela de Hann de 100 amostras (metade direita de uma Hann de 200). A mesma janela vai na aceleração, e a FRF é calculada com os dois sinais janelados.
 6. FRF teórica do modelo massa-mola comparada com a medida.
 
 ## Como rodar
