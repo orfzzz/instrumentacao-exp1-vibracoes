@@ -227,9 +227,10 @@ if gera('janela_tempo_aplicada')                 % força | aceleração origina
         yyaxis(ax, 'left');  hold(ax, 'on')
         plot(ax, tms(mostra), sinais{i,1}.time(mostra), '-', 'Color', sinais{i,2}, 'LineWidth', 0.8)
         ylabel(ax, sinais{i,3});  ax.YColor = 'k';  ylim(ax, sinais{i,5})
-        yyaxis(ax, 'right');
+        yyaxis(ax, 'right');                     % janela = 1 no pico positivo do sinal e 0 no zero dele
         plot(ax, tms(mostra), w(mostra), '--k', 'LineWidth', 0.8)
-        ax.YColor = 'k';  ylim(ax, [-0.1 1.1]);  if i == 2, ylabel(ax, 'Janela'); end
+        ax.YColor = 'k';  ylim(ax, sinais{i,5} / max(sinais{i,1}.time(mostra)));
+        yticks(ax, [0 0.5 1]);  yticklabels(ax, {'0', '0,5', '1'});  if i == 2, ylabel(ax, 'Janela'); end
         xlim(ax, [-5 60]);  xlabel(ax, rot.tms);  grid(ax, 'on');  box(ax, 'on')
         legend(ax, sinais{i,4}, 'Janela', 'Location', 'southwest')
     end
