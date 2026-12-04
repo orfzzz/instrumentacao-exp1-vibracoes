@@ -1,4 +1,4 @@
-# Experimento 1: medição de vibrações com acelerômetro e martelo de impacto
+# Experimento: medição de vibrações com acelerômetro e martelo de impacto
 
 Código e dados do Experimento 1 da disciplina Instrumentação em Acústica e Vibrações (Engenharia Acústica, UFSM), 2026.
 
