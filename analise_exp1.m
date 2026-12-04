@@ -217,21 +217,23 @@ for v = {H, 'original'; HA, 'só na força'; HB, 'mesma janela'}'
     fprintf('  %-13s pico em %.3f Hz | ondulação de 50 a 400 Hz: %.1f dB\n', v{2}, fH(iv), max(Ls) - min(Ls))
 end
 
-if gera('janela_forca_tempo')                    % força original, janelada e a janela (eixo direito)
-    [fig, ax] = nova_figura(20, 7.5);
+if gera('janela_tempo_aplicada')                 % força | aceleração originais, com a janela (eixo direito)
+    [fig, tl] = nova_figura(20, 7, 2);
     tms = ((0:F.nSamples-1)' - (iGolpe - 1)) / fs * 1e3;
     mostra = tms >= -5 & tms <= 60;
-    yyaxis(ax, 'left');  hold(ax, 'on')
-    plot(ax, tms(mostra), F.time(mostra), '-', 'Color', cores.original, 'LineWidth', 1.2)
-    plot(ax, tms(mostra), Fw.time(mostra), '-', 'Color', cores.forca, 'LineWidth', 0.8)
-    ylabel(ax, rot.F);  ax.YColor = 'k';  ylim(ax, [-10 180])
-    yyaxis(ax, 'right');
-    plot(ax, tms(mostra), w(mostra), '--k', 'LineWidth', 0.8)
-    ylabel(ax, 'Janela');  ax.YColor = 'k';  ylim(ax, [-10 180] / 170)
-    xlim(ax, [-5 60]);  xlabel(ax, rot.tms);  grid(ax, 'on');  box(ax, 'on')
-    lg = legend(ax, 'Força original', 'Força janelada', 'Janela (meia Hann de 37 a 39 ms)');
-    lg.Position(1:2) = [0.22 0.62];              % entre o golpe e a rampa da janela
-    salvar_figura(fig, 'janela_forca_tempo')
+    sinais = {F, cores.forca, rot.F, 'Força', [-10 180]; a, cores.z, {'Eixo Z', rot.a}, 'Aceleração', [-300 160]};
+    for i = 1:2
+        ax = nexttile(tl);
+        yyaxis(ax, 'left');  hold(ax, 'on')
+        plot(ax, tms(mostra), sinais{i,1}.time(mostra), '-', 'Color', sinais{i,2}, 'LineWidth', 0.8)
+        ylabel(ax, sinais{i,3});  ax.YColor = 'k';  ylim(ax, sinais{i,5})
+        yyaxis(ax, 'right');
+        plot(ax, tms(mostra), w(mostra), '--k', 'LineWidth', 0.8)
+        ax.YColor = 'k';  ylim(ax, [-0.1 1.1]);  if i == 2, ylabel(ax, 'Janela'); end
+        xlim(ax, [-5 60]);  xlabel(ax, rot.tms);  grid(ax, 'on');  box(ax, 'on')
+        legend(ax, sinais{i,4}, 'Janela', 'Location', 'southwest')
+    end
+    salvar_figura(fig, 'janela_tempo_aplicada')
 end
 
 if gera('janela_tempo_lado')                     % versão (B): a mesma janela na força | na aceleração
@@ -258,22 +260,22 @@ if gera('janela_espectro_forca')                 % espectro da força original x
     salvar_figura(fig, 'janela_espectro_forca')
 end
 
-if gera('frf_janela')                            % 3 curvas: linhas finas
-    [fig, tl] = nova_figura(24, 9, 2);
+if gera('janela_espectro_acel')                  % espectro da aceleração original x janelada (versão B)
+    [fig, ax] = nova_figura(20, 8.5);
+    plot_freq(a, ax, cores.original, 0.8);  plot_freq(aw, ax, cores.z, 0.5);
+    eixo_log(ax, a.freqVector);  xlabel(ax, rot.f);  ylabel(ax, rot.La);
+    legend(ax, 'Aceleração original', 'Aceleração janelada (zerada a partir de 39 ms)', 'Location', 'southwest')
+    salvar_figura(fig, 'janela_espectro_acel')
+end
+
+if gera('frf_janela')                            % 3 curvas na faixa toda: linhas finas
+    [fig, ax] = nova_figura(20, 8.5);
     curvas = {H, cores.original, 'Original'; HA, cores.soForca, '(A) Janela só na força'; ...
               HB, cores.mesmaJanela, '(B) Mesma janela nos dois sinais'};
-    ax = nexttile(tl);
     for i = 1:3, plot_freq(curvas{i,1}, ax, curvas{i,2}, 0.5); end
-    eixo_log(ax, fH, [0.5 1 2 5 10 20 50 100]);  xlim(ax, [0.5 100]);  linha_fn(ax, fn, 'bottom');
-    xlabel(ax, rot.f);  ylabel(ax, rot.H);  title(ax, 'De 0,5 a 100 Hz', 'FontWeight', 'normal')
-    ax = nexttile(tl);
-    for i = 1:3, plot_freq(curvas{i,1}, ax, curvas{i,2}, 0.5, 'linfreq', true); end
-    set(ax, 'XScale', 'linear', 'XLim', [50 400]);  ax.XTickMode = 'auto';  ax.XTickLabelMode = 'auto';
-    L = 20*log10(abs([HA.freqData(faixa); H.freqData(faixa); HB.freqData(faixa)]));
-    ylim(ax, prctile(L, [0.5 99.5]) + [-2 2]);
-    xlabel(ax, rot.f);  title(ax, 'De 50 a 400 Hz (eixo linear)', 'FontWeight', 'normal')
-    lg = legend(nexttile(tl, 1), curvas(:, 3), 'Orientation', 'horizontal');
-    lg.Layout.Tile = 'south';
+    eixo_log(ax, fH);  linha_fn(ax, fn, 'bottom');
+    xlabel(ax, rot.f);  ylabel(ax, rot.H);
+    legend(ax, curvas(:, 3), 'Location', 'northwest')
     salvar_figura(fig, 'frf_janela')
 end
 
