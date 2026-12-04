@@ -234,6 +234,22 @@ if gera('janela_forca_tempo')                    % força original, janelada e a
     salvar_figura(fig, 'janela_forca_tempo')
 end
 
+if gera('janela_tempo_lado')                     % versão (B): a mesma janela na força | na aceleração
+    [fig, tl] = nova_figura(20, 7, 2);
+    tms = ((0:F.nSamples-1)' - (iGolpe - 1)) / fs * 1e3;
+    mostra = tms >= -5 & tms <= 60;
+    pares = {F, Fw, cores.forca, rot.F, 'Força'; a, aw, cores.z, {'Eixo Z', rot.a}, 'Aceleração'};
+    for i = 1:2
+        ax = nexttile(tl);  hold(ax, 'on')
+        plot(ax, tms(mostra), pares{i,1}.time(mostra), '-', 'Color', cores.original, 'LineWidth', 1.2)
+        plot(ax, tms(mostra), pares{i,2}.time(mostra), '-', 'Color', pares{i,3}, 'LineWidth', 0.8)
+        xline(ax, [37 39], ':k')
+        xlim(ax, [-5 60]);  xlabel(ax, rot.tms);  ylabel(ax, pares{i,4});  grid(ax, 'on');  box(ax, 'on')
+        legend(ax, [pares{i,5} ' original'], [pares{i,5} ' janelada'], 'Location', 'northeast')
+    end
+    salvar_figura(fig, 'janela_tempo_lado')
+end
+
 if gera('janela_espectro_forca')                 % espectro da força original x janelada
     [fig, ax] = nova_figura(20, 8.5);
     plot_freq(F, ax, cores.original, 0.8);  plot_freq(Fw, ax, cores.forca, 0.5);
