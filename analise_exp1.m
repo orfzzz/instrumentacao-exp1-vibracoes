@@ -217,6 +217,7 @@ end
 
 if gera('janela_tempo_aplicada')                 % força | aceleração originais, com a janela (eixo direito)
     [fig, tl] = nova_figura(20, 7, 2);
+    tl.TileSpacing = 'loose';                    % espaço para o eixo da janela entre os painéis
     tms = ((0:F.nSamples-1)' - (iGolpe - 1)) / fs * 1e3;
     mostra = tms >= -5 & tms <= 60;
     sinais = {F, cores.forca, rot.F, 'Força', [-10 180]; a, cores.z, {'Eixo Z', rot.a}, 'Aceleração', [-300 160]};
